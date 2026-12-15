@@ -42,7 +42,7 @@ function htmlScalar(value: string): string {
  * one would land as live, uncommented source rather than as escaped text.
  */
 function tsScalar(value: string): string {
-  return value.split(/\r\n|\r|\n/)[0];
+  return value.split(/\r\n|\r|\n|\u2028|\u2029/)[0];
 }
 
 type EscapeMode = "yaml" | "json" | "html" | "ts" | "none";
