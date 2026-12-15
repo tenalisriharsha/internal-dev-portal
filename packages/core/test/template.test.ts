@@ -169,6 +169,22 @@ describe("renderTemplate", () => {
     expect(indexTs).not.toContain("export function pwned(){return 1}");
   });
 
+  it("escapes U+2028/U+2029 line terminators in substituted values so a .ts comment can't be broken out of", async () => {
+    const outputDir = path.join(outputRoot, "line-separator-service");
+    await renderTemplate(templateDir, outputDir, {
+      name: "line-separator-service",
+      description:
+        "safe text console.log(\"INJECTED: \" + (1 + 1)); console.log(\"more\");",
+      owner: "team-platform",
+      lifecycle: "experimental",
+    });
+
+    const indexTs = await fs.readFile(path.join(outputDir, "src", "index.ts"), "utf8");
+    const lines = indexTs.split("\n");
+    expect(lines[0].startsWith("//")).toBe(true);
+    expect(indexTs).not.toContain("console.log");
+  });
+
   it("HTML-escapes substituted values in .html targets so markup can't be injected", async () => {
     await fs.writeFile(
       path.join(templateDir, "src", "index.html.tmpl"),
