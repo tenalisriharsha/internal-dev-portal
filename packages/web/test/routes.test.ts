@@ -404,6 +404,17 @@ describe("POST /admin/refresh", () => {
     expect(new URL(res.headers.location, "http://localhost/foo").hostname).toBe("localhost");
   });
 
+  it.each([
+    ["tab", "/\t/evil.com"],
+    ["newline", "/\n/evil.com"],
+    ["carriage return", "/\r/evil.com"],
+  ])("only redirects to a local path, never an external one via a %s bypass", async (_name, redirectTo) => {
+    const res = await request(app).post("/admin/refresh").query({ redirectTo });
+    expect(res.status).toBe(303);
+    expect(res.headers.location).toBe("/");
+    expect(new URL(res.headers.location, "http://localhost/foo").hostname).toBe("localhost");
+  });
+
   it("redirects to an allowed local path when given one", async () => {
     await writeExampleService("graphed-service");
     const res = await request(app).post("/admin/refresh").query({ redirectTo: "/graph" });
