@@ -17,8 +17,10 @@ export function createAdminRouter(options: AppOptions): Router {
     // Only ever redirect back into this app — reject anything that could send a browser elsewhere.
     // Normalize backslashes before the check: browsers (and the WHATWG URL spec) treat a leading
     // backslash the same as a leading forward slash for special schemes, so "/\evil.com" would
-    // otherwise slip past the "//" check and resolve to an off-site redirect.
-    const normalized = requested.replace(/\\/g, "/");
+    // otherwise slip past the "//" check and resolve to an off-site redirect. The URL spec also
+    // strips tabs and newlines anywhere in the URL before parsing, so "/\t/evil.com" needs the
+    // same treatment or it resolves to an off-site redirect too.
+    const normalized = requested.replace(/\\/g, "/").replace(/[\t\n\r]/g, "");
     const redirectTo = requested.startsWith("/") && !normalized.startsWith("//") ? requested : "/";
     res.redirect(303, redirectTo);
   });
