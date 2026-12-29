@@ -44,6 +44,16 @@ body {
   gap: 8px;
 }
 
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .topbar__nav {
+    flex-wrap: wrap;
+  }
+}
+
 .nav-link {
   color: var(--text-secondary);
   text-decoration: none;
